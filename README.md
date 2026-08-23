@@ -65,16 +65,21 @@ the compose file if you prefer.
 [`agent/anki_agent.py`](agent/anki_agent.py) is a LangGraph ReAct agent over the remote
 MCP server (streamable HTTP, bearer auth).
 
+Dependencies are declared inline in the script (PEP 723), so [uv](https://docs.astral.sh/uv/)
+resolves them on first run — no venv, no install step.
+
 ```bash
-pip install -r agent/requirements.txt
 export ANTHROPIC_API_KEY=...
 export ANKI_MCP_URL=http://<UNRAID_IP>:3141/
 export ANKI_MCP_API_KEY=<same value as in the stack's .env>
 
-python agent/anki_agent.py --list-tools           # connectivity check, no LLM call
-python agent/anki_agent.py "Which cards are due in my Japanese deck?"
-python agent/anki_agent.py "Add 5 N4 vocabulary cards about cooking verbs"
+uv run agent/anki_agent.py --list-tools           # connectivity check, no LLM call
+uv run agent/anki_agent.py "Which cards are due in my Japanese deck?"
+uv run agent/anki_agent.py "Add 5 N4 vocabulary cards about cooking verbs"
 ```
+
+The script is executable and carries a `uv run --script` shebang, so
+`./agent/anki_agent.py …` works too.
 
 The server exposes 41 tools. The agent is given a focused subset by default
 (`get_due_cards`, `add_note`/`add_notes`, `find_notes`, `sync`, …); `--all-tools`

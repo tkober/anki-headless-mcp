@@ -1,11 +1,25 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = [
+#     "langchain-mcp-adapters>=0.3",
+#     "langgraph>=1.0",
+#     "langchain-anthropic>=1.0",
+# ]
+# ///
 """LangGraph agent wired to the headless Anki MCP server.
 
+Dependencies are declared inline (PEP 723): uv resolves them into a cached
+environment on first run, so there is no venv to create or activate.
+
     export ANTHROPIC_API_KEY=...
-    export ANKI_MCP_URL=http://localhost:3141/
+    export ANKI_MCP_URL=http://<UNRAID_IP>:3141/
     export ANKI_MCP_API_KEY=<the key from the stack's .env>
 
-    python anki_agent.py --list-tools          # connectivity check, no LLM call
-    python anki_agent.py "What is due today?"
+    uv run agent/anki_agent.py --list-tools    # connectivity check, no LLM call
+    uv run agent/anki_agent.py "What is due today?"
+
+The shebang makes ./agent/anki_agent.py work directly as well.
 """
 
 import argparse
