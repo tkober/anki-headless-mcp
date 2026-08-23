@@ -1,0 +1,13 @@
+# Secrets: the stack's real .env (only .env.example is tracked)
+.env
+deploy/*/.env
+
+# The original task description this repo was built from — kept locally,
+# superseded by README.md (several of its details did not match reality).
+instructions.md
+
+# Local test state
+appdata/
+*.pyc
+__pycache__/
+.venv/

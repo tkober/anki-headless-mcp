@@ -1,0 +1,37 @@
+# docker-compose.yml
+services:
+
+    anki-mcp:
+        image: ghcr.io/tkober/anki-headless-mcp:latest
+        container_name: anki-mcp
+        hostname: anki-mcp
+        restart: unless-stopped
+        env_file:
+            - .env
+        network_mode: bridge
+        ports:
+            - "5900:5900" # VNC — initial AnkiWeb login and occasional GUI work
+            - "8765:8765" # AnkiConnect
+            - "3141:3141" # Anki MCP server
+        environment:
+            # The MCP addon has DNS-rebinding protection: bound beyond loopback
+            # it answers 421 unless the Host header agents send is allowlisted.
+            # These are the host:port pairs clients actually dial.
+            ANKI_MCP_ALLOWED_HOSTS: "${ANKI_MCP_ALLOWED_HOSTS:?set ANKI_MCP_ALLOWED_HOSTS in .env, e.g. 10.0.0.5:3141}"
+            # Empty = no auth. Set both in .env before exposing beyond the LAN.
+            ANKI_MCP_API_KEY: "${ANKI_MCP_API_KEY:-}"
+            ANKICONNECT_API_KEY: "${ANKICONNECT_API_KEY:-}"
+            # Unset VNCPASSWORD leaves port 5900 open to anyone on the network.
+            VNCPASSWORD: "${VNCPASSWORD:?set VNCPASSWORD in .env}"
+            # nobody:users — keeps appdata readable over SMB. Set PUID=0 for root.
+            PUID: "${PUID:-99}"
+            PGID: "${PGID:-100}"
+        volumes:
+            # Anki's profile, collection and addons. Note this is /data, not
+            # /config: /data is the path the upstream image runs Anki against.
+            - /mnt/user/appdata/anki-headless:/data:rw
+        # Anki embeds QtWebEngine (Chromium); the 64 MB default /dev/shm makes
+        # its renderer crash on bigger decks.
+        shm_size: "1gb"
+        # Give the collection time to close cleanly on stack restarts.
+        stop_grace_period: 30s
